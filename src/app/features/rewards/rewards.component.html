@@ -1,0 +1,170 @@
+<div class="rewards-page container">
+
+  <!-- Page Header -->
+  <div class="rewards-header-wrapper mb-4">
+    <div class="header-text">
+      <h2>Rewards & Achievements</h2>
+      <p>Redeem your hard-earned Blood Coins for premium gift cards, gym passes, and health checks</p>
+    </div>
+
+    <!-- Coin Balance indicator -->
+    <div class="coin-display-card glass-card" *ngIf="currentUser?.role === 'Donor' && donorProfile">
+      <span class="material-icons-round coin-icon pulse-drop">savings</span>
+      <div class="balance-details">
+        <span class="num">{{ donorProfile.coins }}</span>
+        <span class="label">Available Blood Coins</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar-panel glass-card-no-hover mb-4">
+    <div class="tabs-list">
+      <button 
+        class="tab-btn" 
+        [class.active]="activeTab === 'store'"
+        (click)="switchTab('store')">
+        <span class="material-icons-round">shopping_bag</span> Reward Store
+      </button>
+      
+      <button 
+        class="tab-btn" 
+        *ngIf="currentUser?.role === 'Donor'"
+        [class.active]="activeTab === 'redeemed'"
+        (click)="switchTab('redeemed')">
+        <span class="material-icons-round">history</span> My Coupon Codes ({{ myRedeemed.length }})
+      </button>
+      
+      <button 
+        class="tab-btn" 
+        [class.active]="activeTab === 'leaderboard'"
+        (click)="switchTab('leaderboard')">
+        <span class="material-icons-round">emoji_events</span> Pulse Leaderboard
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB CONTENT 1: STORE -->
+  <div *ngIf="activeTab === 'store'" class="store-tab-content fade-in">
+    <div class="vouchers-grid grid-3">
+      <div *ngFor="let v of vouchers" class="voucher-store-card glass-card">
+        <div class="card-logo-container">
+          <img [src]="v.logo" alt="{{ v.merchantName }}" class="merchant-logo">
+          <span class="category-badge">{{ v.category }}</span>
+        </div>
+        <div class="card-body">
+          <h3>{{ v.title }}</h3>
+          <p class="description">{{ v.description }}</p>
+        </div>
+        <div class="divider"></div>
+        <div class="card-footer">
+          <div class="cost-info">
+            <span class="material-icons-round text-gold">savings</span>
+            <span class="coins-cost">{{ v.costCoins }}</span>
+            <span class="coins-unit">Coins</span>
+          </div>
+          <button class="btn btn-primary btn-sm redeem-btn" (click)="redeem(v)">
+            Redeem
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB CONTENT 2: REDEEMED -->
+  <div *ngIf="activeTab === 'redeemed'" class="redeemed-tab-content fade-in">
+    <div class="glass-card-no-hover table-panel">
+      <div class="panel-header">
+        <h3>My Claimed Vouchers & Promo Codes</h3>
+        <p>Copy these codes directly to the merchant sites at checkouts</p>
+      </div>
+
+      <div class="table-responsive" *ngIf="myRedeemed.length > 0; else noClaimed">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Voucher Title</th>
+              <th>Redeemed Date</th>
+              <th>Spent Coins</th>
+              <th>Promo Code</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let rv of myRedeemed">
+              <td><strong>{{ rv.voucherTitle }}</strong></td>
+              <td>{{ rv.redeemedAt | date:'medium' }}</td>
+              <td>
+                <span class="cost-row">
+                  <span class="material-icons-round text-gold">savings</span> {{ rv.costCoins }}
+                </span>
+              </td>
+              <td>
+                <div class="code-wrapper">
+                  <code class="promo-code">{{ rv.promoCode }}</code>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ng-template #noClaimed>
+        <div class="no-data-msg">
+          <span class="material-icons-round">local_mall</span>
+          <p>You have not redeemed any vouchers yet. Donate blood to earn coins and claim rewards!</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- TAB CONTENT 3: LEADERBOARD -->
+  <div *ngIf="activeTab === 'leaderboard'" class="leaderboard-tab-content fade-in">
+    <div class="glass-card-no-hover table-panel">
+      <div class="panel-header text-center">
+        <span class="material-icons-round trophy-icon">military_tech</span>
+        <h3>PulseShare Top Donors</h3>
+        <p>Honoring voluntary members who have committed to saving human lives</p>
+      </div>
+      
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Donor Name</th>
+              <th>Blood Type</th>
+              <th>Badges Earned</th>
+              <th>Total Coins</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of leaderboard; let i = index" [class.rank-highlight]="i < 3">
+              <td>
+                <span class="rank-badge" [ngClass]="'rank-' + (i + 1)">
+                  {{ i + 1 }}
+                </span>
+              </td>
+              <td>
+                <div class="donor-leader-info">
+                  <strong>{{ row.name }}</strong>
+                  <span class="medal-span" *ngIf="i === 0">🥇 Champion</span>
+                  <span class="medal-span" *ngIf="i === 1">🥈 Silver</span>
+                  <span class="medal-span" *ngIf="i === 2">🥉 Bronze</span>
+                </div>
+              </td>
+              <td><span class="blood-cell text-red">{{ row.bloodGroup }}</span></td>
+              <td>
+                <span class="badge badge-info">{{ row.badgesCount }} badges</span>
+              </td>
+              <td>
+                <span class="cost-row font-bold text-gold">
+                  <span class="material-icons-round">savings</span> {{ row.coins }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>

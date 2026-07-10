@@ -1,0 +1,104 @@
+<div class="chat-page container">
+  
+  <div class="chat-layout-wrapper glass-card-no-hover">
+    <!-- Left Panel: Chat Rooms list -->
+    <div class="rooms-list-sidebar">
+      <div class="sidebar-header">
+        <h3>Conversations</h3>
+      </div>
+      
+      <div class="rooms-feed">
+        <div *ngIf="rooms.length === 0" class="no-rooms-msg text-center">
+          <span class="material-icons-round">forum</span>
+          <p>No active chats found. Try searching for matching donors to start a conversation.</p>
+        </div>
+
+        <div 
+          *ngFor="let room of rooms" 
+          class="room-item-card"
+          [class.selected]="selectedRoom?.id === room.id"
+          (click)="selectRoom(room)">
+          <div class="room-avatar-circle">
+            <span class="material-icons-round">person</span>
+          </div>
+          <div class="room-summary-text">
+            <h4 class="name">
+              {{ currentUser?.uid === room.participantA.id ? room.participantB.name : room.participantA.name }}
+            </h4>
+            <span class="role-lbl">
+              {{ currentUser?.uid === room.participantA.id ? room.participantB.role : room.participantA.role }}
+            </span>
+            <p class="last-msg-text">{{ room.lastMessage }}</p>
+          </div>
+          <span class="time-label">{{ room.lastMessageTime | date:'shortTime' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Conversation Stream -->
+    <div class="chat-messages-container">
+      <ng-container *ngIf="selectedRoom; else noSelectedRoomPlaceholder">
+        <!-- Room Header -->
+        <div class="room-header-details">
+          <div class="avatar-logo">
+            <span class="material-icons-round">chat</span>
+          </div>
+          <div>
+            <h3>{{ otherParticipantName }}</h3>
+            <span class="badge badge-info">Active Connection</span>
+          </div>
+        </div>
+
+        <!-- Messages Stream -->
+        <div class="messages-stream-container">
+          <div *ngFor="let msg of messages" class="chat-bubble-row" [class.user-row]="msg.senderId === currentUser?.uid">
+            <div class="avatar-tag" *ngIf="msg.senderId !== currentUser?.uid">
+              <span class="material-icons-round">person</span>
+            </div>
+            <div class="bubble">
+              <p>{{ msg.content }}</p>
+              <span class="time-stamp">{{ msg.timestamp | date:'shortTime' }}</span>
+            </div>
+          </div>
+
+          <!-- Typing indicator -->
+          <div class="chat-bubble-row" *ngIf="isTyping">
+            <div class="avatar-tag">
+              <span class="material-icons-round">person</span>
+            </div>
+            <div class="bubble typing-bubble">
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input Box -->
+        <form (ngSubmit)="sendMessage()" class="chat-input-bar">
+          <input 
+            type="text" 
+            [(ngModel)]="messageInput" 
+            name="message" 
+            placeholder="Type your message here..."
+            class="input-field"
+            [disabled]="isTyping"
+          >
+          <button type="submit" class="btn btn-primary send-btn" [disabled]="isTyping">
+            <span class="material-icons-round">send</span>
+          </button>
+        </form>
+      </ng-container>
+
+      <!-- Placeholder template when no chat is selected -->
+      <ng-template #noSelectedRoomPlaceholder>
+        <div class="placeholder-msg text-center">
+          <span class="material-icons-round logo-icon">chat_bubble_outline</span>
+          <h3>Select a conversation</h3>
+          <p>Click on one of the active matching contacts in the left sidebar to coordinate blood collections or emergency transports.</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+</div>

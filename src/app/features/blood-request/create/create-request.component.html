@@ -1,0 +1,147 @@
+<div class="auth-wrapper">
+  <div class="auth-card glass-card">
+    <div class="auth-header text-center">
+      <span class="material-icons-round drop-icon pulse-drop">emergency_share</span>
+      <h2>Create Blood Request</h2>
+      <p>Submit patient requirements to notify nearby matched donors instantly</p>
+    </div>
+
+    <!-- Success Message -->
+    <div class="success-alert fade-in text-center" *ngIf="success">
+      <span class="material-icons-round text-green success-icon">check_circle</span>
+      <h3>Request Submitted!</h3>
+      <p>Notifications dispatched to matching donors. Redirecting you to dashboard...</p>
+    </div>
+
+    <!-- Error Alert -->
+    <div class="error-alert fade-in" *ngIf="error">
+      <span class="material-icons-round">error_outline</span>
+      <p>{{ error }}</p>
+    </div>
+
+    <form [formGroup]="requestForm" (ngSubmit)="onSubmit()" class="auth-form" *ngIf="!success">
+      <!-- Patient Name -->
+      <div class="custom-form-group">
+        <label for="patientName">Patient Full Name</label>
+        <input 
+          type="text" 
+          id="patientName" 
+          placeholder="Enter patient name"
+          formControlName="patientName"
+          [class.is-invalid]="submitted && f['patientName'].errors"
+        >
+        <div *ngIf="submitted && f['patientName'].errors" class="invalid-feedback">
+          Patient name is required.
+        </div>
+      </div>
+
+      <!-- Grid: Blood Group & Units Needed -->
+      <div class="form-grid-2">
+        <div class="custom-form-group">
+          <label for="bloodGroup">Blood Group Required</label>
+          <select id="bloodGroup" formControlName="bloodGroup">
+            <option *ngFor="let bg of bloodGroups" [value]="bg">{{ bg }}</option>
+          </select>
+        </div>
+
+        <div class="custom-form-group">
+          <label for="unitsNeeded">Units Needed (Pints/Bags)</label>
+          <input 
+            type="number" 
+            id="unitsNeeded" 
+            formControlName="unitsNeeded"
+            [class.is-invalid]="submitted && f['unitsNeeded'].errors"
+          >
+          <div *ngIf="submitted && f['unitsNeeded'].errors" class="invalid-feedback">
+            Required units (1-10) is needed.
+          </div>
+        </div>
+      </div>
+
+      <!-- Hospital Selection -->
+      <div class="custom-form-group">
+        <label for="hospitalIndex">Hospital / Facility Location</label>
+        <select id="hospitalIndex" formControlName="hospitalIndex">
+          <option *ngFor="let h of hospitals; let i = index" [value]="i">
+            {{ h.name }} ({{ h.loc }})
+          </option>
+        </select>
+      </div>
+
+      <!-- Grid: Doctor Name & Required Date -->
+      <div class="form-grid-2">
+        <div class="custom-form-group">
+          <label for="doctorName">Attending Doctor</label>
+          <input 
+            type="text" 
+            id="doctorName" 
+            placeholder="Dr. Name"
+            formControlName="doctorName"
+            [class.is-invalid]="submitted && f['doctorName'].errors"
+          >
+          <div *ngIf="submitted && f['doctorName'].errors" class="invalid-feedback">
+            Doctor name is required.
+          </div>
+        </div>
+
+        <div class="custom-form-group">
+          <label for="dateRequired">Required Date</label>
+          <input 
+            type="date" 
+            id="dateRequired" 
+            formControlName="dateRequired"
+            [class.is-invalid]="submitted && f['dateRequired'].errors"
+          >
+          <div *ngIf="submitted && f['dateRequired'].errors" class="invalid-feedback">
+            Date is required.
+          </div>
+        </div>
+      </div>
+
+      <!-- Emergency Level -->
+      <div class="custom-form-group">
+        <label for="emergencyLevel">Emergency Level</label>
+        <select id="emergencyLevel" formControlName="emergencyLevel">
+          <option *ngFor="let level of emergencyLevels" [value]="level">{{ level }}</option>
+        </select>
+      </div>
+
+      <!-- Reason for Request -->
+      <div class="custom-form-group">
+        <label for="reason">Diagnosis / Reason for Infusion</label>
+        <textarea 
+          id="reason" 
+          rows="2" 
+          placeholder="e.g. Major Trauma Loss, Open Heart Surgery"
+          formControlName="reason"
+          [class.is-invalid]="submitted && f['reason'].errors"
+        ></textarea>
+        <div *ngIf="submitted && f['reason'].errors" class="invalid-feedback">
+          Reason is required.
+        </div>
+      </div>
+
+      <!-- Prescription Upload -->
+      <div class="section-title">
+        <span class="material-icons-round">upload_file</span>
+        <h3>Upload Prescription / Doctor Memo</h3>
+      </div>
+      
+      <div class="upload-box mb-4">
+        <span class="material-icons-round">description</span>
+        <span class="upload-label">Drag & drop or select PDF/Image document</span>
+        <button type="button" class="btn btn-secondary btn-sm">Select Document</button>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" [disabled]="loading" class="btn btn-primary btn-block">
+        <span class="material-icons-round" *ngIf="!loading">campaign</span>
+        {{ loading ? 'Posting Request...' : 'Broadcast Emergency Request' }}
+      </button>
+    </form>
+
+    <div class="auth-footer text-center">
+      <p><a routerLink="/">Cancel and Return Home</a></p>
+    </div>
+  </div>
+</div>

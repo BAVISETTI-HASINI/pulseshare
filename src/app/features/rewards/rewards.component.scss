@@ -1,0 +1,280 @@
+@import "../../../styles.scss";
+
+.rewards-page {
+  padding-top: 100px;
+  min-height: calc(100vh - 72px);
+}
+
+// Page Header Row
+.rewards-header-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+}
+
+.header-text {
+  h2 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 0.25rem;
+  }
+}
+
+.coin-display-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.75rem;
+  border-color: rgba(251, 140, 0, 0.25);
+  box-shadow: 0 10px 15px -3px rgba(251, 140, 0, 0.05);
+
+  @media (max-width: 768px) {
+    justify-content: center;
+  }
+
+  .coin-icon {
+    font-size: 2.75rem;
+    color: var(--warning-orange);
+  }
+
+  .balance-details {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+
+    .num {
+      font-size: 1.8rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--warning-orange);
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    .label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+    }
+  }
+}
+
+// Tab Bar
+.tab-bar-panel {
+  padding: 0.5rem;
+}
+
+.tabs-list {
+  display: flex;
+  gap: 0.5rem;
+
+  @media (max-width: 576px) {
+    flex-direction: column;
+  }
+
+  .tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    font-family: 'Poppins', sans-serif;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-radius: var(--border-radius-sm);
+    transition: all var(--transition-fast);
+
+    span {
+      font-size: 1.2rem;
+    }
+
+    &:hover {
+      background-color: var(--bg-primary);
+      color: var(--primary-red);
+    }
+
+    &.active {
+      background-color: var(--primary-red-light);
+      color: var(--primary-red);
+      font-weight: 700;
+    }
+  }
+}
+
+// Voucher Store Cards
+.voucher-store-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  .card-logo-container {
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    position: relative;
+
+    .merchant-logo {
+      height: 60px;
+      max-width: 140px;
+      object-fit: contain;
+    }
+
+    .category-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      background-color: var(--accent-blue-light);
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--border-radius-pill);
+    }
+  }
+
+  .card-body {
+    flex-grow: 1;
+    text-align: left;
+
+    h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .description {
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.5rem;
+  }
+
+  .cost-info {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+
+    .coins-cost {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--warning-orange);
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .coins-unit {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+  }
+
+  .redeem-btn {
+    padding: 0.45rem 1.25rem;
+    font-size: 0.82rem;
+  }
+}
+
+.text-gold {
+  color: var(--warning-orange);
+}
+
+// Redeemed Coupons Tab
+.cost-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 700;
+}
+
+.code-wrapper {
+  display: flex;
+  align-items: center;
+
+  .promo-code {
+    font-family: monospace;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--primary-red);
+    background-color: var(--primary-red-light);
+    border: 1px dashed rgba(229, 57, 53, 0.4);
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--border-radius-sm);
+  }
+}
+
+// Leaderboard Tab
+.trophy-icon {
+  font-size: 3.5rem;
+  color: var(--warning-orange);
+  margin-bottom: 0.5rem;
+}
+
+.donor-leader-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  .medal-span {
+    font-size: 0.75rem;
+    font-weight: 700;
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--border-radius-pill);
+  }
+}
+
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 0.85rem;
+  background-color: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+.rank-highlight {
+  td {
+    background-color: rgba(251, 140, 0, 0.015);
+  }
+
+  .rank-1 {
+    background-color: #FFD700; // Gold
+    color: #0F172A;
+  }
+  .rank-2 {
+    background-color: #C0C0C0; // Silver
+    color: #0F172A;
+  }
+  .rank-3 {
+    background-color: #CD7F32; // Bronze
+    color: white;
+  }
+}
+
+.font-bold {
+  font-weight: 800;
+}
+.font-icon {
+  font-size: 1.1rem;
+}

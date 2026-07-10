@@ -1,0 +1,161 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+$crimson:  #ff1744;
+$cyan:     #00e5ff;
+$violet:   #d500f9;
+
+.search-page {
+  padding-top: 100px; padding-bottom: 4rem;
+  min-height: calc(100vh - 72px);
+}
+
+.search-header-section {
+  h2 { font-family: 'Orbitron', sans-serif; font-size: 2.2rem; margin-bottom: 0.5rem; color: #f0f0ff; }
+  p { font-size: 1.05rem; color: rgba(240,240,255,0.6); margin: 0; }
+  .gradient-text {
+    background: linear-gradient(135deg, $crimson, $cyan);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+}
+
+// ─── Nexus Card Base ────────────────────────────────────────────────────────
+.nexus-card {
+  background: rgba(14,14,26,0.85); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  backdrop-filter: blur(15px);
+  &.p-0 { padding: 0; overflow: hidden; }
+}
+
+// ─── Filters ──────────────────────────────────────────────────────────────────
+.filters-panel {
+  display: flex; flex-wrap: wrap; gap: 1.25rem; padding: 1.5rem; align-items: flex-end;
+  border-bottom: 2px solid rgba($crimson,0.3);
+  @media(max-width:768px) { flex-direction: column; align-items: stretch; }
+}
+
+.filter-group {
+  display: flex; flex-direction: column; flex-grow: 1; min-width: 140px;
+  label { font-size: 0.75rem; font-weight: 700; color: rgba(240,240,255,0.5); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.4rem; }
+  select, input {
+    width: 100%; padding: 0.7rem 0.9rem; font-size: 0.9rem;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px; color: #fff; font-family: 'Space Grotesk', sans-serif;
+    outline: none; transition: all 0.2s;
+    &:focus { border-color: $crimson; background: rgba(255,255,255,0.08); box-shadow: 0 0 12px rgba($crimson,0.2); }
+    &:disabled { opacity: 0.6; cursor: not-allowed; }
+  }
+  option { background: #0e0e1a; color: #fff; }
+}
+
+.search-btn-execute {
+  height: 44px; padding: 0 1.75rem; margin-bottom: 2px;
+  @media(max-width:768px) { width: 100%; justify-content: center; }
+  &.loading { opacity: 0.8; cursor: not-allowed; }
+  .spinning { animation: spin 1s linear infinite; font-size: 1.2rem !important; }
+}
+@keyframes spin { 100% { transform: rotate(360deg); } }
+
+// ─── Layout ───────────────────────────────────────────────────────────────────
+.search-layout-grid {
+  display: grid; grid-template-columns: 440px 1fr; gap: 1.5rem; align-items: start;
+  @media(max-width:992px) { grid-template-columns: 1fr; }
+}
+
+// ─── Results List ─────────────────────────────────────────────────────────────
+.results-card {
+  padding: 1.5rem;
+  h3 { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; color: #f0f0ff; margin: 0 0 0.2rem; }
+  .results-sub { font-size: 0.85rem; color: rgba(240,240,255,0.5); margin: 0; }
+  .accent-red { color: $crimson; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .divider { height: 1px; background: rgba(255,255,255,0.08); margin: 1.25rem 0; }
+}
+
+.donors-list {
+  display: flex; flex-direction: column; gap: 0.85rem;
+  max-height: 540px; overflow-y: auto; padding-right: 0.5rem;
+  &::-webkit-scrollbar { width: 6px; }
+  &::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+}
+
+.donor-item-card {
+  display: flex; align-items: center; gap: 1rem; padding: 1rem;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px; transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+  animation: slideUp 0.4s ease backwards;
+  &:hover {
+    background: rgba(255,255,255,0.06); border-color: rgba($crimson,0.4);
+    transform: translateX(4px); box-shadow: -4px 0 0 $crimson;
+  }
+}
+@keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.donor-avatar-wrapper {
+  position: relative; width: 52px; height: 52px; flex-shrink: 0;
+  .donor-avatar { width: 100%; height: 100%; border-radius: 12px; object-fit: cover; border: 1px solid rgba(255,255,255,0.1); }
+  .blood-bg {
+    position: absolute; bottom: -6px; right: -6px;
+    background: $crimson; color: #fff; font-size: 0.7rem; font-family: 'JetBrains Mono', monospace; font-weight: 700;
+    width: 26px; height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    border: 2px solid #16162a; box-shadow: 0 0 10px rgba($crimson,0.5);
+  }
+}
+
+.donor-details {
+  flex-grow: 1; min-width: 0;
+  h4 { font-size: 0.95rem; font-weight: 700; color: #f0f0ff; margin: 0 0 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .address { font-size: 0.75rem; color: rgba(240,240,255,0.5); margin: 0 0 0.4rem; display: flex; align-items: center; gap: 0.2rem; .addr-icon { font-size: 0.9rem !important; } }
+}
+
+.distance-metric {
+  display: flex; align-items: center; gap: 0.4rem;
+  font-size: 0.75rem; color: $cyan; font-family: 'JetBrains Mono', monospace; font-weight: 600;
+  .material-icons-round { font-size: 1rem !important; }
+}
+.dist-bar {
+  flex: 1; height: 3px; background: rgba(255,255,255,0.1); border-radius: 2px; max-width: 60px; overflow: hidden; margin-left: 0.5rem;
+}
+.dist-fill { height: 100%; background: $cyan; border-radius: 2px; }
+
+.request-btn {
+  padding: 0.4rem 0.8rem; font-size: 0.8rem; flex-shrink: 0;
+  .font-icon { font-size: 1rem !important; margin-right: 0.2rem; }
+}
+
+.no-data-msg {
+  text-align: center; padding: 3rem 1.5rem; color: rgba(240,240,255,0.4);
+  .heart-broken { font-size: 3rem !important; color: rgba($crimson,0.3); margin-bottom: 0.75rem; }
+  p { font-size: 0.9rem; line-height: 1.6; }
+}
+
+// ─── Map Column ───────────────────────────────────────────────────────────────
+.map-column { height: 600px; position: sticky; top: 92px; @media(max-width:992px) { position: relative; top: 0; height: 500px; margin-top: 1rem; } }
+
+.map-container {
+  height: 100%; position: relative;
+  .map-header {
+    position: absolute; top: 0; left: 0; right: 0; padding: 0.5rem 1rem;
+    background: linear-gradient(180deg, rgba(4,4,7,0.9), transparent);
+    z-index: 1000; pointer-events: none;
+    display: flex; align-items: center; gap: 0.5rem; color: $crimson;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+    .material-icons-round { font-size: 1rem !important; }
+  }
+}
+.map-scan {
+  position: absolute; left: 0; right: 0; height: 2px; background: rgba($crimson,0.5); box-shadow: 0 0 10px $crimson;
+  z-index: 999; pointer-events: none; animation: mapScan 4s ease-in-out infinite;
+}
+@keyframes mapScan { 0% { top: 0; opacity: 0; } 10%, 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+
+// Shared Buttons
+.btn-neon {
+  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1.1rem; border-radius: 8px; font-size: 0.875rem; font-weight: 600;
+  background: linear-gradient(135deg, $crimson, #e91e63); color: #fff; text-decoration: none; border: none; cursor: pointer; transition: all 0.2s;
+  box-shadow: 0 4px 15px rgba($crimson,0.3);
+  &:hover { box-shadow: 0 6px 20px rgba($crimson,0.5); transform: translateY(-1px); }
+}
+.btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; padding: 0.5rem 1.1rem; border-radius: 8px; font-size: 0.875rem; font-weight: 600;
+  color: rgba(240,240,255,0.7); border: 1px solid rgba(255,255,255,0.1); background: transparent; text-decoration: none; cursor: pointer; transition: all 0.2s;
+  &:hover { border-color: rgba($crimson,0.5); color: $crimson; background: rgba($crimson,0.05); }
+}

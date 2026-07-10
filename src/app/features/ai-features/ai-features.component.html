@@ -1,0 +1,251 @@
+<div class="ai-page container">
+
+  <!-- Section Header -->
+  <div class="ai-header mb-4">
+    <h2>AI-Assisted Health Tools</h2>
+    <p>Utilize predictive analytics and smart assessment wizards to optimize your donation readiness</p>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar-panel glass-card-no-hover mb-4">
+    <div class="tabs-list">
+      <button 
+        class="tab-btn" 
+        [class.active]="activeSection === 'eligibility'"
+        (click)="switchSection('eligibility')">
+        <span class="material-icons-round">rule</span> Eligibility Checker
+      </button>
+      
+      <button 
+        class="tab-btn" 
+        [class.active]="activeSection === 'chatbot'"
+        (click)="switchSection('chatbot')">
+        <span class="material-icons-round">forum</span> Health Assistant Chatbot
+      </button>
+      
+      <button 
+        class="tab-btn" 
+        [class.active]="activeSection === 'shortage'"
+        (click)="switchSection('shortage')">
+        <span class="material-icons-round">trending_down</span> Shortage Predictor
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- 1. AI ELIGIBILITY CHECKER -->
+  <!-- ============================================== -->
+  <div *ngIf="activeSection === 'eligibility'" class="eligibility-content fade-in">
+    <div class="glass-card-no-hover quiz-card">
+      <div class="quiz-header" *ngIf="!eligibilityResult">
+        <h3>AI Blood Donation Eligibility Assessment</h3>
+        <p>Step {{ quizStep }} of 4</p>
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="quizStep * 25"></div>
+        </div>
+      </div>
+
+      <!-- Quiz Form -->
+      <div class="quiz-body" *ngIf="!eligibilityResult">
+        <!-- Step 1: Age & Weight -->
+        <div class="step-content fade-in" *ngIf="quizStep === 1">
+          <div class="question-item">
+            <h4>1. Are you between 18 and 65 years of age?</h4>
+            <div class="radio-group">
+              <label><input type="radio" [(ngModel)]="ageCheck" value="yes"> Yes (Eligible age)</label>
+              <label><input type="radio" [(ngModel)]="ageCheck" value="no"> No</label>
+            </div>
+          </div>
+          
+          <div class="question-item">
+            <h4>2. Do you weigh at least 50 kg (110 lbs)?</h4>
+            <div class="radio-group">
+              <label><input type="radio" [(ngModel)]="weightCheck" value="yes"> Yes</label>
+              <label><input type="radio" [(ngModel)]="weightCheck" value="no"> No</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Recent Donation -->
+        <div class="step-content fade-in" *ngIf="quizStep === 2">
+          <div class="question-item">
+            <h4>3. Have you donated whole blood in the past 56 days?</h4>
+            <div class="radio-group">
+              <label><input type="radio" [(ngModel)]="recentDonation" value="yes"> Yes</label>
+              <label><input type="radio" [(ngModel)]="recentDonation" value="no"> No</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Medical Conditions & Pregnancy -->
+        <div class="step-content fade-in" *ngIf="quizStep === 3">
+          <div class="question-item">
+            <h4>4. Are you currently pregnant or breastfeeding?</h4>
+            <div class="radio-group">
+              <label><input type="radio" [(ngModel)]="pregnancyCheck" value="yes"> Yes</label>
+              <label><input type="radio" [(ngModel)]="pregnancyCheck" value="no"> No</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Tattoos & Meds -->
+        <div class="step-content fade-in" *ngIf="quizStep === 4">
+          <div class="question-item">
+            <h4>5. Have you received a tattoo or body piercing in the past 3 months?</h4>
+            <div class="radio-group">
+              <label><input type="radio" [(ngModel)]="tattooCheck" value="yes"> Yes</label>
+              <label><input type="radio" [(ngModel)]="tattooCheck" value="no"> No</label>
+            </div>
+          </div>
+
+          <div class="question-item">
+            <h4>6. Are you currently taking antibiotics or active medications for heart/blood pressure?</h4>
+            <div class="radio-group">
+              <label><input type="radio" [(ngModel)]="medCheck" value="yes"> Yes</label>
+              <label><input type="radio" [(ngModel)]="medCheck" value="no"> No</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="quiz-nav">
+          <button class="btn btn-secondary" (click)="prevQuizStep()" *ngIf="quizStep > 1">
+            Back
+          </button>
+          <span class="spacer"></span>
+          <button class="btn btn-primary" (click)="nextQuizStep()" *ngIf="quizStep < 4">
+            Continue
+          </button>
+          <button class="btn btn-primary" (click)="submitQuiz()" *ngIf="quizStep === 4">
+            Submit Assessment
+          </button>
+        </div>
+      </div>
+
+      <!-- RESULTS DISPLAY -->
+      <div class="quiz-results fade-in text-center" *ngIf="eligibilityResult">
+        <!-- Case 1: Eligible -->
+        <div *ngIf="eligibilityResult === 'eligible'" class="result-box result-eligible">
+          <span class="material-icons-round result-icon text-green pulse-drop">check_circle</span>
+          <h2>Assessments: ELIGIBLE</h2>
+          <p>PulseShare AI has validated your medical factors. You meet all basic physiological criteria for blood donation today!</p>
+          <div class="cta-row mt-4">
+            <a routerLink="/auth/register" class="btn btn-primary">Schedule Donation Appointment</a>
+            <button class="btn btn-secondary ml-2" (click)="resetQuiz()">Retake Test</button>
+          </div>
+        </div>
+
+        <!-- Case 2: Deferred -->
+        <div *ngIf="eligibilityResult === 'deferred'" class="result-box result-deferred">
+          <span class="material-icons-round result-icon text-orange">hourglass_empty</span>
+          <h2>Assessments: DEFERRED</h2>
+          <p>You do not meet immediate eligibility criteria due to a recent donation or tattoo. We defer your appointment. Typically, you must wait 56 days between whole donations, or 3 months following a tattoo.</p>
+          <button class="btn btn-secondary mt-4" (click)="resetQuiz()">Retake Test</button>
+        </div>
+
+        <!-- Case 3: Ineligible -->
+        <div *ngIf="eligibilityResult === 'ineligible'" class="result-box result-ineligible">
+          <span class="material-icons-round result-icon text-red">remove_circle</span>
+          <h2>Assessments: INELIGIBLE</h2>
+          <p>Based on your readings (such as age, weight limit, or specific active medication), you do not qualify to donate blood at this time. Thank you for your voluntary interest! Please support us by volunteering or registering campaigns.</p>
+          <button class="btn btn-secondary mt-4" (click)="resetQuiz()">Retake Test</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- 2. AI HEALTH ASSISTANT CHATBOT -->
+  <!-- ============================================== -->
+  <div *ngIf="activeSection === 'chatbot'" class="chatbot-content fade-in">
+    <div class="glass-card-no-hover chat-card-container">
+      <div class="chat-header">
+        <span class="material-icons-round chatbot-logo">smart_toy</span>
+        <div>
+          <h3>PulseShare Health Bot</h3>
+          <p>Ask about preparation diet, pain levels, recovery times, and safety guidelines</p>
+        </div>
+      </div>
+
+      <!-- Messages Stream -->
+      <div class="chat-body-container">
+        <div *ngFor="let msg of chatHistory" class="chat-bubble-row" [class.user-row]="msg.sender === 'user'">
+          <div class="avatar-tag" *ngIf="msg.sender === 'ai'">
+            <span class="material-icons-round">smart_toy</span>
+          </div>
+          <div class="bubble">
+            <p>{{ msg.text }}</p>
+            <span class="time-stamp">{{ msg.time }}</span>
+          </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="chat-bubble-row" *ngIf="isAiTyping">
+          <div class="avatar-tag">
+            <span class="material-icons-round">smart_toy</span>
+          </div>
+          <div class="bubble typing-bubble">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Send -->
+      <form (ngSubmit)="sendChat()" class="chat-input-row">
+        <input 
+          type="text" 
+          [(ngModel)]="chatInput" 
+          name="message" 
+          placeholder="Ask me a question (e.g. Can I donate if I have a tattoo?)"
+          class="chat-input"
+          [disabled]="isAiTyping"
+        >
+        <button type="submit" class="btn btn-primary send-btn" [disabled]="isAiTyping">
+          <span class="material-icons-round">send</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- 3. AI SHORTAGE PREDICTOR -->
+  <!-- ============================================== -->
+  <div *ngIf="activeSection === 'shortage'" class="shortage-content fade-in">
+    <div class="glass-card-no-hover shortage-wrapper">
+      <div class="shortage-header">
+        <h3>AI Seasonal Shortage Prediction (SF Bay Area)</h3>
+        <p>Using historical clinic distributions and seasonal weather models to forecast blood group demands</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Prediction Chart -->
+      <div class="chart-wrapper-container-lg mb-4">
+        <app-chart-wrapper 
+          [type]="'line'" 
+          [labels]="predictorLabels" 
+          [datasets]="predictorDatasets"
+          [customOptions]="shortageOptions">
+        </app-chart-wrapper>
+      </div>
+
+      <div class="shortage-analysis glass-card">
+        <div class="analysis-header">
+          <span class="material-icons-round alert-icon text-red">warning</span>
+          <h4>AI Critical Shortage Alert</h4>
+        </div>
+        <p>
+          Historical trends indicate a <strong>significant inventory reduction</strong> of O- and O+ units during November and December. 
+          This is typically driven by holiday travel, reduction in corporate donation drives, and seasonal influenza rates.
+        </p>
+        <p class="recommendation">
+          <strong>PulseShare AI recommends:</strong> O- and O+ donors schedule their donation appointments in late October 
+          to establish a resilient safety cushion for hospitals through the winter season.
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>

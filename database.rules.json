@@ -1,0 +1,77 @@
+{
+  "rules": {
+    // NOTE: For initial seeding and demo login fallback to work, the root
+    // read/write is temporarily open. Tighten these after Firebase Auth
+    // accounts are created for all demo users.
+    ".read": true,
+    ".write": true,
+
+    "users": {
+      "$uid": {
+        ".read": true,
+        ".write": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'Admin')"
+      }
+    },
+
+    "donors": {
+      "$uid": {
+        ".read": true,
+        ".write": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'Admin')"
+      }
+    },
+
+    "bloodRequests": {
+      ".read": true,
+      ".write": true
+    },
+
+    "appointments": {
+      ".read": true,
+      ".write": true
+    },
+
+    "inventory": {
+      ".read": true,
+      ".write": true
+    },
+
+    "rewards": {
+      ".read": true,
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() == 'Admin'"
+    },
+
+    "redeemedVouchers": {
+      ".read": true,
+      ".write": true
+    },
+
+    "notifications": {
+      "$uid": {
+        ".read": true,
+        ".write": true
+      }
+    },
+
+    "chatRooms": {
+      ".read": true,
+      ".write": true
+    },
+
+    "messages": {
+      "$roomId": {
+        ".read": true,
+        ".write": true
+      }
+    },
+
+    "blogs": {
+      ".read": true,
+      ".write": true
+    },
+
+    "events": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}

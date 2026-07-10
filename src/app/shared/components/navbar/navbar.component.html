@@ -1,0 +1,151 @@
+<nav class="nexus-nav" [class.scrolled]="isScrolled" [class.hidden]="isHidden">
+  <!-- Scan line animation -->
+  <div class="nav-scan"></div>
+
+  <div class="nav-inner">
+    <!-- ── Logo ──────────────────────────────────────────────────── -->
+    <a routerLink="/" class="nav-logo" id="nav-logo">
+      <div class="logo-drop-wrap">
+        <span class="material-icons-round logo-drop">water_drop</span>
+        <div class="logo-pulse"></div>
+      </div>
+      <div class="logo-text-wrap">
+        <span class="logo-word logo-pulse-text">Pulse</span><span class="logo-word logo-share-text">Share</span>
+      </div>
+    </a>
+
+    <!-- ── Nav Links ─────────────────────────────────────────────── -->
+    <div class="nav-links" [class.mobile-open]="mobileOpen">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" class="nav-link" (click)="mobileOpen=false" id="nav-home">
+        <span class="link-icon material-icons-round">home</span>
+        <span>Home</span>
+      </a>
+      <a routerLink="/blood-search" routerLinkActive="active" class="nav-link" (click)="mobileOpen=false" id="nav-search">
+        <span class="link-icon material-icons-round">search</span>
+        <span>Find Blood</span>
+      </a>
+      <a routerLink="/community" routerLinkActive="active" class="nav-link" (click)="mobileOpen=false" id="nav-community">
+        <span class="link-icon material-icons-round">groups</span>
+        <span>Community</span>
+      </a>
+      <a routerLink="/ai-features" routerLinkActive="active" class="nav-link" (click)="mobileOpen=false" id="nav-ai">
+        <span class="link-icon material-icons-round">auto_awesome</span>
+        <span>AI Tools</span>
+      </a>
+      <ng-container *ngIf="currentUser">
+        <a [routerLink]="getDashboardLink()" routerLinkActive="active" class="nav-link dash-link" (click)="mobileOpen=false" id="nav-dashboard">
+          <span class="link-icon material-icons-round">dashboard</span>
+          <span>Dashboard</span>
+        </a>
+      </ng-container>
+    </div>
+
+    <!-- ── Actions ───────────────────────────────────────────────── -->
+    <div class="nav-actions">
+      <!-- Dark Mode -->
+      <button class="icon-btn" (click)="toggleDarkMode()" id="theme-toggle" title="Toggle Theme">
+        <span class="material-icons-round">{{ isDarkMode ? 'light_mode' : 'dark_mode' }}</span>
+      </button>
+
+      <!-- Language -->
+      <div class="dropdown-host lang-host">
+        <button class="icon-btn lang-btn" id="lang-btn">
+          <span class="material-icons-round">language</span>
+          <span class="lang-label">{{ selectedLanguage | uppercase }}</span>
+        </button>
+        <div class="nexus-dropdown lang-dropdown">
+          <button (click)="changeLanguage('en')" [class.active]="selectedLanguage==='en'">
+            <span>🇺🇸</span> English
+          </button>
+          <button (click)="changeLanguage('es')" [class.active]="selectedLanguage==='es'">
+            <span>🇪🇸</span> Español
+          </button>
+          <button (click)="changeLanguage('hi')" [class.active]="selectedLanguage==='hi'">
+            <span>🇮🇳</span> हिन्दी
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Authenticated ─────────── -->
+      <ng-container *ngIf="currentUser; else guestBtns">
+        <!-- Notifications -->
+        <div class="dropdown-host notif-host">
+          <button class="icon-btn notif-btn" (click)="toggleNotifications()" id="notif-btn">
+            <span class="material-icons-round">notifications</span>
+            <span class="notif-badge" *ngIf="unreadNotificationsCount > 0">{{ unreadNotificationsCount }}</span>
+          </button>
+          <div class="nexus-dropdown notif-dropdown" *ngIf="showNotificationsDropdown">
+            <div class="dropdown-head">
+              <h3>Notifications</h3>
+              <span class="badge badge-emergency" *ngIf="unreadNotificationsCount > 0">{{ unreadNotificationsCount }} new</span>
+            </div>
+            <div class="notif-scroll">
+              <div class="notif-empty" *ngIf="notifications.length === 0">
+                <span class="material-icons-round">notifications_none</span>
+                <p>All caught up!</p>
+              </div>
+              <div *ngFor="let n of notifications" class="notif-item" [class.unread]="!n.read" (click)="markAsRead(n.id, $event)">
+                <div class="notif-icon" [ngClass]="n.type">
+                  <span class="material-icons-round">
+                    {{ n.type==='appointment' ? 'event' : n.type==='emergency' ? 'emergency' : n.type==='reward' ? 'savings' : 'info' }}
+                  </span>
+                </div>
+                <div class="notif-body">
+                  <p class="notif-title">{{ n.title }}</p>
+                  <p class="notif-text">{{ n.body }}</p>
+                  <span class="notif-time">{{ n.timestamp | date:'shortTime' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile -->
+        <div class="dropdown-host profile-host">
+          <button class="profile-btn" (click)="toggleProfile()" id="profile-btn">
+            <img [src]="currentUser.profilePic || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=60'" alt="avatar" class="profile-avatar">
+            <div class="profile-info">
+              <span class="profile-name">{{ currentUser.fullName.split(' ')[0] }}</span>
+              <span class="profile-role">{{ currentUser.role }}</span>
+            </div>
+            <span class="material-icons-round chevron">keyboard_arrow_down</span>
+          </button>
+          <div class="nexus-dropdown profile-dropdown" *ngIf="showProfileDropdown">
+            <div class="prof-header">
+              <img [src]="currentUser.profilePic || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=60'" alt="avatar" class="prof-avatar-lg">
+              <div>
+                <p class="prof-name">{{ currentUser.fullName }}</p>
+                <span class="prof-role-badge">{{ currentUser.role }}</span>
+              </div>
+            </div>
+            <div class="drop-divider"></div>
+            <a [routerLink]="getDashboardLink()" (click)="showProfileDropdown=false" class="drop-item">
+              <span class="material-icons-round">dashboard</span> My Dashboard
+            </a>
+            <a routerLink="/chat" (click)="showProfileDropdown=false" class="drop-item">
+              <span class="material-icons-round">chat_bubble</span> Messages
+            </a>
+            <div class="drop-divider"></div>
+            <button (click)="logout()" class="drop-item drop-logout">
+              <span class="material-icons-round">power_settings_new</span> Logout
+            </button>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- ── Guest buttons ─────────── -->
+      <ng-template #guestBtns>
+        <a routerLink="/auth/login" class="btn-ghost" id="signin-btn">Sign In</a>
+        <a routerLink="/auth/register" class="btn-neon" id="donate-btn">
+          <span class="material-icons-round" style="font-size:1rem">favorite</span>
+          Donate Now
+        </a>
+      </ng-template>
+
+      <!-- Mobile hamburger -->
+      <button class="hamburger" (click)="mobileOpen=!mobileOpen" id="mobile-menu-btn">
+        <span [class.open]="mobileOpen"></span>
+      </button>
+    </div>
+  </div>
+</nav>

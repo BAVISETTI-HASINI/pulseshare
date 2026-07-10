@@ -1,0 +1,252 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+$red: #e63946;
+$red-light: #ff6b6b;
+$red-dark: #c1121f;
+$bg-dark: #0a0a0f;
+$border: rgba(255,255,255,0.1);
+$text: #f0f0f0;
+$text-muted: rgba(255,255,255,0.55);
+
+// ─── Page ─────────────────────────────────────────────────────────────────────
+.auth-page {
+  min-height: 100vh; font-family: 'Outfit', sans-serif;
+  position: relative; overflow-x: hidden;
+  background: $bg-dark;
+  display: flex; flex-direction: column; align-items: center;
+}
+
+// ─── Background ────────────────────────────────────────────────────────────────
+.auth-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+}
+.bg-orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(80px); opacity: 0.15;
+  animation: orbFloat 12s ease-in-out infinite alternate;
+}
+.orb-1 { width: 500px; height: 500px; background: radial-gradient(circle, $red, transparent); top: -120px; right: -80px; }
+.orb-2 { width: 350px; height: 350px; background: radial-gradient(circle, #6200ea, transparent); bottom: -60px; left: -60px; animation-delay: 4s; }
+.orb-3 { width: 300px; height: 300px; background: radial-gradient(circle, #00b4d8, transparent); top: 40%; right: 10%; animation-delay: 8s; }
+@keyframes orbFloat {
+  from { transform: translateY(0) scale(1); }
+  to   { transform: translateY(30px) scale(1.04); }
+}
+.floating-drops {
+  position: absolute; inset: 0;
+  .fdrop {
+    position: absolute; color: rgba($red, 0.12); font-size: 1.3rem;
+    bottom: -30px; left: var(--x);
+    animation: floatUp var(--dur) var(--delay) infinite ease-in;
+  }
+}
+@keyframes floatUp {
+  0%   { bottom: -30px; opacity: 0; }
+  20%  { opacity: 0.5; }
+  80%  { opacity: 0.3; }
+  100% { bottom: 110%; opacity: 0; transform: translateX(20px); }
+}
+
+// ─── Content ───────────────────────────────────────────────────────────────────
+.auth-content {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 780px;
+  padding: 2rem 1.5rem 3rem;
+  display: flex; flex-direction: column; align-items: center; gap: 1.5rem;
+}
+
+// ─── Brand Bar ─────────────────────────────────────────────────────────────────
+.register-brand {
+  display: flex; align-items: center; gap: 0.75rem;
+  .brand-logo-wrap {
+    width: 38px; height: 38px; background: linear-gradient(135deg, $red, $red-dark);
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 16px rgba($red, 0.4);
+    .material-icons-round { color: #fff; font-size: 1.15rem; }
+  }
+  .brand-name { font-size: 1.2rem; font-weight: 700; color: #fff; }
+  .brand-sep { color: rgba(255,255,255,0.2); }
+  .brand-sub { color: $text-muted; font-size: 0.95rem; }
+}
+
+// ─── Card ──────────────────────────────────────────────────────────────────────
+.register-card {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 1px solid $border; border-radius: 24px;
+  padding: 2.5rem;
+  box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+}
+
+.slide-up { animation: slideUp 0.6s cubic-bezier(0.16,1,0.3,1) forwards; }
+@keyframes slideUp { from { opacity:0; transform:translateY(40px); } to { opacity:1; transform:translateY(0); } }
+.bounce-in { animation: bounceIn 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+@keyframes bounceIn { from { opacity:0; transform:scale(0.8); } to { opacity:1; transform:scale(1); } }
+.fade-in { animation: fadeIn 0.4s ease forwards; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+// ─── Alerts ────────────────────────────────────────────────────────────────────
+.error-alert {
+  display: flex; align-items: flex-start; gap: 0.75rem;
+  background: rgba($red,0.12); border: 1px solid rgba($red,0.3);
+  border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem;
+  .material-icons-round { color: $red; font-size: 1.2rem; flex-shrink:0; margin-top:1px; }
+  p { margin:0; color:#ff8a80; font-size:0.875rem; line-height:1.5; }
+}
+
+// ─── Role Pills ────────────────────────────────────────────────────────────────
+.role-pills {
+  display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem;
+}
+.role-pill {
+  display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.5rem 1rem; border-radius: 50px;
+  border: 1px solid $border;
+  background: rgba(255,255,255,0.05);
+  color: $text-muted; font-size: 0.85rem; font-weight: 500;
+  font-family: 'Outfit', sans-serif; cursor: pointer;
+  transition: all 0.25s;
+  .role-icon { font-size: 1rem; }
+  &:hover { border-color: rgba($red,0.4); color: $text; background: rgba($red,0.07); }
+  &.active {
+    background: linear-gradient(135deg, $red, $red-dark);
+    border-color: transparent; color: #fff;
+    box-shadow: 0 4px 16px rgba($red,0.3);
+    .role-icon { color: #fff; }
+  }
+}
+
+// ─── Form Sections ─────────────────────────────────────────────────────────────
+.form-section { margin-bottom: 1.75rem; }
+.section-label {
+  display: flex; align-items: center; gap: 0.5rem;
+  color: rgba(255,255,255,0.5); font-size: 0.8rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  margin-bottom: 1rem;
+  .material-icons-round { font-size: 1rem; color: $red; }
+  &.sub-label { margin-top: 1.25rem; }
+}
+
+// ─── Grids ─────────────────────────────────────────────────────────────────────
+.form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;
+  @media(max-width:600px) { grid-template-columns: 1fr; } }
+.form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem;
+  @media(max-width:700px) { grid-template-columns: 1fr 1fr; }
+  @media(max-width:480px) { grid-template-columns: 1fr; } }
+
+// ─── Input Groups ──────────────────────────────────────────────────────────────
+.input-group {
+  position: relative; display: flex; align-items: center;
+  background: rgba(255,255,255,0.05); border: 1px solid $border;
+  border-radius: 12px; overflow: hidden; margin-bottom: 0;
+  transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+
+  &.focused {
+    border-color: $red; background: rgba($red,0.07);
+    box-shadow: 0 0 0 3px rgba($red,0.12);
+    .input-icon { color: $red; }
+  }
+
+  .input-icon { padding: 0 0.6rem 0 0.9rem; color: $text-muted; font-size: 1.05rem; transition: color 0.3s; flex-shrink:0; }
+
+  input, textarea {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: #fff; padding: 0.85rem 0.5rem; font-size: 0.95rem;
+    font-family: 'Outfit', sans-serif; resize: none;
+    &::placeholder { color: rgba(255,255,255,0.28); }
+    &[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.5); }
+  }
+
+  .eye-btn {
+    background: none; border: none; cursor: pointer; padding: 0 0.85rem;
+    color: $text-muted; display: flex; align-items: center;
+    transition: color 0.2s;
+    &:hover { color: $red; }
+    .material-icons-round { font-size: 1rem; }
+  }
+
+  .input-line {
+    position: absolute; bottom:0; left:0; width:0; height:2px;
+    background: linear-gradient(90deg,$red,$red-light); transition: width 0.3s;
+  }
+  &.focused .input-line { width: 100%; }
+  &.textarea-group { align-items: flex-start; }
+}
+
+.field-error { color: #ff8a80; font-size: 0.78rem; margin: 0.2rem 0 0.5rem; }
+
+// ─── Custom Select ─────────────────────────────────────────────────────────────
+.custom-select-wrap {
+  display: flex; flex-direction: column; gap: 0.3rem;
+  label { color: rgba(255,255,255,0.45); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  select {
+    background: rgba(255,255,255,0.05); border: 1px solid $border;
+    border-radius: 12px; color: $text; padding: 0.85rem 1rem;
+    font-size: 0.95rem; font-family: 'Outfit', sans-serif;
+    outline: none; cursor: pointer;
+    transition: border-color 0.3s;
+    option { background: #1a1a2e; }
+    &:focus { border-color: $red; box-shadow: 0 0 0 3px rgba($red,0.12); }
+  }
+}
+
+// ─── Submit Button ─────────────────────────────────────────────────────────────
+.btn-submit {
+  width: 100%; padding: 0.95rem; margin-top: 0.5rem;
+  background: linear-gradient(135deg, $red, $red-dark);
+  color: #fff; border: none; border-radius: 12px;
+  font-size: 1rem; font-weight: 600; font-family: 'Outfit', sans-serif;
+  cursor: pointer; overflow: hidden; position: relative;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 6px 24px rgba($red,0.35);
+
+  .btn-content { display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+  .material-icons-round { font-size: 1.1rem; }
+
+  &:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 32px rgba($red,0.5); }
+  &:active:not(:disabled) { transform: translateY(0); }
+  &:disabled { opacity: 0.6; cursor: not-allowed; }
+  &::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.15) 50%, transparent 100%);
+    transform: translateX(-100%); transition: transform 0.5s;
+  }
+  &:hover:not(:disabled)::before { transform: translateX(100%); }
+}
+.btn-spinner { display: flex; align-items: center; justify-content: center; gap: 0.75rem; }
+.spinner-ring {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+// ─── Divider ───────────────────────────────────────────────────────────────────
+.divider {
+  display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0;
+  &::before, &::after { content: ''; flex: 1; height: 1px; background: $border; }
+  span { color: $text-muted; font-size: 0.8rem; white-space: nowrap; }
+}
+
+// ─── Google Button ─────────────────────────────────────────────────────────────
+.btn-social {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.75rem;
+  padding: 0.875rem; background: rgba(255,255,255,0.06); border: 1px solid $border;
+  border-radius: 12px; cursor: pointer; font-family: 'Outfit', sans-serif;
+  font-size: 0.95rem; font-weight: 500; color: $text;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  margin-bottom: 1.5rem;
+  &:hover:not(:disabled) { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); transform: translateY(-2px); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+// ─── Auth Footer ───────────────────────────────────────────────────────────────
+.auth-footer {
+  text-align: center;
+  p { color: $text-muted; font-size: 0.9rem; margin: 0;
+    a { color: $red; font-weight: 600; text-decoration: none;
+      &:hover { text-decoration: underline; }
+    }
+  }
+}

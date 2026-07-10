@@ -1,0 +1,665 @@
+<div class="dashboard-page container" *ngIf="currentUser">
+
+  <!-- ============================================== -->
+  <!-- 1. DONOR DASHBOARD -->
+  <!-- ============================================== -->
+  <div *ngIf="currentUser.role === 'Donor' && donorProfile" class="dashboard-grid donor-dashboard fade-in">
+    <!-- Left Column: Profile Overview -->
+    <div class="dashboard-sidebar">
+      <div class="glass-card profile-summary-card">
+        <div class="avatar-wrapper">
+          <img [src]="donorProfile.profilePic" alt="Profile Avatar" class="profile-avatar-lg">
+          <span class="blood-group-badge">{{ donorProfile.bloodGroup }}</span>
+        </div>
+        <h2>{{ donorProfile.fullName }}</h2>
+        <p class="user-role">{{ donorProfile.role }}</p>
+        
+        <div class="divider"></div>
+
+        <div class="eligibility-status" [ngClass]="donorProfile.eligibilityStatus.toLowerCase()">
+          <span class="material-icons-round">
+            {{ donorProfile.eligibilityStatus === 'Eligible' ? 'check_circle' : 'hourglass_empty' }}
+          </span>
+          <div>
+            <h3>{{ donorProfile.eligibilityStatus }}</h3>
+            <p *ngIf="donorProfile.eligibilityStatus === 'Eligible'">You are eligible to donate blood today!</p>
+            <p *ngIf="donorProfile.eligibilityStatus !== 'Eligible'">
+              Next eligibility: <strong>{{ donorProfile.upcomingDonationDate | date:'mediumDate' }}</strong>
+            </p>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <span class="label">Age</span>
+            <span class="val">{{ donorProfile.age }} yrs</span>
+          </div>
+          <div class="metric-item">
+            <span class="label">Weight</span>
+            <span class="val">{{ donorProfile.weight }} kg</span>
+          </div>
+          <div class="metric-item">
+            <span class="label">Height</span>
+            <span class="val">{{ donorProfile.height }} cm</span>
+          </div>
+          <div class="metric-item">
+            <span class="label">Gender</span>
+            <span class="val">{{ donorProfile.gender }}</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <p class="sidebar-address">
+          <span class="material-icons-round">location_on</span>
+          {{ donorProfile.address }} ({{ donorProfile.pinCode }})
+        </p>
+
+        <a routerLink="/appointments/book" class="btn btn-primary btn-block mt-3" *ngIf="donorProfile.eligibilityStatus === 'Eligible'">
+          <span class="material-icons-round">calendar_month</span> Book Appointment
+        </a>
+      </div>
+    </div>
+
+    <!-- Right Column: Rewards & History -->
+    <div class="dashboard-main-content">
+      <!-- Rewards Box -->
+      <div class="rewards-summary-panel glass-card-no-hover mb-4">
+        <div class="coins-header">
+          <div class="coin-logo">
+            <span class="material-icons-round">savings</span>
+            <div>
+              <h3>My Blood Coins</h3>
+              <p>Donate to earn more coins and claim premium store rewards</p>
+            </div>
+          </div>
+          <div class="coin-balance">
+            <span class="balance-num">{{ donorProfile.coins }}</span>
+            <span class="balance-label">Coins</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="badges-section">
+          <h4>Unlocked Achievements (Badges)</h4>
+          <div class="badges-row">
+            <div *ngFor="let badge of donorProfile.badges" class="badge-card floating-icon" [ngClass]="badge.toLowerCase().replace(' ', '-')">
+              <span class="material-icons-round">military_tech</span>
+              <span class="badge-title">{{ badge }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rewards-actions">
+          <a routerLink="/rewards/store" class="btn btn-accent">
+            <span class="material-icons-round">shopping_bag</span> Redeem Vouchers
+          </a>
+          <a routerLink="/rewards/leaderboard" class="btn btn-secondary">
+            <span class="material-icons-round">leaderboard</span> View Leaderboard
+          </a>
+        </div>
+      </div>
+
+      <!-- Donation History / Appointments -->
+      <div class="glass-card-no-hover table-panel">
+        <div class="panel-header">
+          <h3>Donation History & Bookings</h3>
+        </div>
+
+        <div class="table-responsive" *ngIf="myAppointments.length > 0; else noAppts">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Hospital / Facility</th>
+                <th>Appointment Date</th>
+                <th>Time Slot</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let appt of myAppointments">
+                <td>
+                  <div class="facility-info">
+                    <span class="material-icons-round text-red">local_hospital</span>
+                    <span>{{ appt.hospitalName }}</span>
+                  </div>
+                </td>
+                <td>{{ appt.date | date:'mediumDate' }}</td>
+                <td>{{ appt.timeSlot }}</td>
+                <td>
+                  <span class="badge" [ngClass]="'badge-' + appt.status.toLowerCase()">
+                    {{ appt.status }}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn btn-secondary btn-sm" *ngIf="appt.status === 'Completed'" (click)="viewCertificate(appt)">
+                    <span class="material-icons-round">workspace_premium</span> Certificate
+                  </button>
+                  <span class="text-muted" *ngIf="appt.status !== 'Completed'">-</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #noAppts>
+          <div class="no-data-msg">
+            <span class="material-icons-round">event_busy</span>
+            <p>You have no scheduled appointments or donation records yet.</p>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- 2. RECIPIENT DASHBOARD -->
+  <!-- ============================================== -->
+  <div *ngIf="currentUser.role === 'Recipient'" class="recipient-dashboard fade-in">
+    <div class="welcome-banner mb-4">
+      <h2>Welcome Back, {{ currentUser.fullName }}</h2>
+      <p>Request blood or trace matched donors to secure patient requirements in real-time.</p>
+      <a routerLink="/blood-request/create" class="btn btn-primary mt-3">
+        <span class="material-icons-round">add_circle</span> Create New Blood Request
+      </a>
+    </div>
+
+    <!-- Active Requests Grid -->
+    <div class="glass-card-no-hover table-panel">
+      <div class="panel-header">
+        <h3>My Submitted Blood Requests</h3>
+      </div>
+
+      <div class="table-responsive" *ngIf="myRequests.length > 0; else noRequests">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Patient Name</th>
+              <th>Blood Group</th>
+              <th>Hospital</th>
+              <th>Units Needed</th>
+              <th>Emergency Level</th>
+              <th>Status</th>
+              <th>Matched Donor</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let req of myRequests">
+              <td><strong>{{ req.patientName }}</strong></td>
+              <td><span class="blood-cell text-red">{{ req.bloodGroup }}</span></td>
+              <td>{{ req.hospitalName }}</td>
+              <td>{{ req.unitsFulfilled }} / {{ req.unitsNeeded }} Units</td>
+              <td>
+                <span class="badge" [ngClass]="'badge-' + req.emergencyLevel.toLowerCase()">
+                  {{ req.emergencyLevel }}
+                </span>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="'badge-' + req.status.toLowerCase()">
+                  {{ req.status }}
+                </span>
+              </td>
+              <td>
+                <span *ngIf="req.status === 'Accepted' && req.acceptorPhone" class="matched-donor-info">
+                  <span class="material-icons-round">check_circle</span> Approved
+                  <a routerLink="/chat" class="btn btn-secondary btn-sm ml-2" title="Chat with Donor">
+                    <span class="material-icons-round">chat</span> Chat
+                  </a>
+                </span>
+                <span *ngIf="req.status === 'Pending'" class="text-muted">Awaiting matches...</span>
+                <span *ngIf="req.status === 'Completed'" class="text-green">Donation Completed!</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ng-template #noRequests>
+        <div class="no-data-msg">
+          <span class="material-icons-round">playlist_add</span>
+          <p>No active blood requests filed yet.</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- 3. HOSPITAL DASHBOARD -->
+  <!-- ============================================== -->
+  <div *ngIf="currentUser.role === 'Hospital'" class="dashboard-grid hospital-dashboard fade-in">
+    <!-- Sidebar: Hospital Inventory List -->
+    <div class="dashboard-sidebar">
+      <div class="glass-card-no-hover inventory-card">
+        <h3>Blood Units Inventory</h3>
+        <p>Live inventory storage levels in City General Hospital</p>
+        
+        <div class="divider"></div>
+
+        <div class="inventory-list">
+          <div *ngFor="let item of inventory" class="inventory-item">
+            <span class="bg-badge">{{ item.bloodGroup }}</span>
+            <div class="inv-details">
+              <span class="units">{{ item.unitsAvailable }} Units</span>
+              <span class="expiry">Expires: {{ item.expiryDate | date:'shortDate' }}</span>
+            </div>
+            <span class="badge badge-sm" [ngClass]="'badge-' + item.status.toLowerCase()">
+              {{ item.status }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content: Verify Donor & Analytics -->
+    <div class="dashboard-main-content">
+      <!-- Live verification table -->
+      <div class="glass-card-no-hover table-panel mb-4">
+        <div class="panel-header">
+          <h3>Scheduled Donor Appointments Today</h3>
+          <p>Verify medical credentials and update health parameters to approve donation</p>
+        </div>
+
+        <div class="table-responsive" *ngIf="hospitalAppointments.length > 0; else noHospAppts">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Donor Name</th>
+                <th>Blood Type</th>
+                <th>Scheduled Date</th>
+                <th>Time Slot</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let appt of hospitalAppointments">
+                <td><strong>{{ appt.donorName }}</strong></td>
+                <td><span class="blood-cell text-red">{{ appt.donorBloodGroup }}</span></td>
+                <td>{{ appt.date | date:'mediumDate' }}</td>
+                <td>{{ appt.timeSlot }}</td>
+                <td>
+                  <button class="btn btn-primary btn-sm" (click)="openApprovalModal(appt)">
+                    <span class="material-icons-round">assignment_turned_in</span> Verify & Complete
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #noHospAppts>
+          <div class="no-data-msg">
+            <span class="material-icons-round">how_to_reg</span>
+            <p>No donor appointments scheduled at this hospital for today.</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <!-- Charts -->
+      <div class="glass-card-no-hover chart-panel">
+        <h3>Inventory Distribution</h3>
+        <div class="chart-wrapper-container">
+          <app-chart-wrapper 
+            *ngIf="inventoryDatasets.length > 0"
+            [type]="'bar'" 
+            [labels]="inventoryLabels" 
+            [datasets]="inventoryDatasets">
+          </app-chart-wrapper>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- 4. BLOOD BANK DASHBOARD -->
+  <!-- ============================================== -->
+  <div *ngIf="currentUser.role === 'Blood Bank'" class="dashboard-grid blood-bank-dashboard fade-in">
+    <div class="dashboard-sidebar">
+      <div class="glass-card-no-hover">
+        <h3>Main Bank Inventory</h3>
+        <div class="divider"></div>
+        <div class="inventory-list">
+          <div *ngFor="let item of inventory" class="inventory-item">
+            <span class="bg-badge bg-badge-blue">{{ item.bloodGroup }}</span>
+            <div class="inv-details">
+              <span class="units">{{ item.unitsAvailable }} Units</span>
+              <span class="expiry">Exp: {{ item.expiryDate | date:'shortDate' }}</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" (click)="openTransferModal(item)" *ngIf="item.unitsAvailable > 0">
+              <span class="material-icons-round">swap_horiz</span> Transfer
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active requests from hospitals -->
+    <div class="dashboard-main-content">
+      <div class="glass-card-no-hover table-panel mb-4">
+        <div class="panel-header">
+          <h3>Emergency Blood Requests Pending</h3>
+        </div>
+        <div class="table-responsive" *ngIf="allRequests.length > 0; else noAllRequests">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Facility Name</th>
+                <th>Required Group</th>
+                <th>Units Required</th>
+                <th>Urgency</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let req of allRequests">
+                <td>{{ req.hospitalName }}</td>
+                <td><span class="blood-cell text-red">{{ req.bloodGroup }}</span></td>
+                <td>{{ req.unitsNeeded }} Units</td>
+                <td>
+                  <span class="badge" [ngClass]="'badge-' + req.emergencyLevel.toLowerCase()">
+                    {{ req.emergencyLevel }}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn btn-primary btn-sm">
+                    <span class="material-icons-round">local_shipping</span> Approve Transfer
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #noAllRequests>
+          <div class="no-data-msg">
+            <span class="material-icons-round">check_circle_outline</span>
+            <p>No pending emergency hospital requests.</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <!-- Charts -->
+      <div class="glass-card-no-hover chart-panel">
+        <h3>Blood Units Available Breakdown</h3>
+        <div class="chart-wrapper-container">
+          <app-chart-wrapper 
+            *ngIf="inventoryDatasets.length > 0"
+            [type]="'bar'" 
+            [labels]="inventoryLabels" 
+            [datasets]="inventoryDatasets">
+          </app-chart-wrapper>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- 5. ADMIN DASHBOARD -->
+  <!-- ============================================== -->
+  <div *ngIf="currentUser.role === 'Admin'" class="admin-dashboard fade-in">
+    <div class="admin-stats-grid mb-4">
+      <div class="stat-card glass-card">
+        <span class="material-icons-round stat-icon text-red">people</span>
+        <h2>{{ usersList.length }}</h2>
+        <p>Total Registered Users</p>
+      </div>
+      <div class="stat-card glass-card">
+        <span class="material-icons-round stat-icon text-blue">inventory</span>
+        <h2>8</h2>
+        <p>Connected Facilities</p>
+      </div>
+      <div class="stat-card glass-card">
+        <span class="material-icons-round stat-icon text-green">task_alt</span>
+        <h2>120</h2>
+        <p>Vouchers Distributed</p>
+      </div>
+    </div>
+
+    <!-- User accounts table -->
+    <div class="glass-card-no-hover table-panel mb-4">
+      <div class="panel-header">
+        <h3>Manage Registered Users & Roles</h3>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Registered Role</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of usersList">
+              <td><strong>{{ user.fullName }}</strong></td>
+              <td>{{ user.email }}</td>
+              <td>
+                <span class="badge" [class.badge-completed]="user.role === 'Admin'" [class.badge-pending]="user.role === 'Donor'" [class.badge-info]="user.role === 'Hospital'">
+                  {{ user.role }}
+                </span>
+              </td>
+              <td>
+                <button class="btn btn-danger btn-sm" (click)="deleteUserAccount(user.uid)" *ngIf="user.uid !== currentUser.uid">
+                  <span class="material-icons-round">delete</span> Delete
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Admin Charts Row -->
+    <div class="grid-2">
+      <div class="glass-card-no-hover chart-panel">
+        <h3>Donor Registration Growth</h3>
+        <div class="chart-wrapper-container">
+          <app-chart-wrapper 
+            [type]="'line'" 
+            [labels]="donorGrowthLabels" 
+            [datasets]="donorGrowthDatasets">
+          </app-chart-wrapper>
+        </div>
+      </div>
+
+      <div class="glass-card-no-hover chart-panel">
+        <h3>Blood Request Ratios</h3>
+        <div class="chart-wrapper-container">
+          <app-chart-wrapper 
+            *ngIf="requestStatusDatasets.length > 0"
+            [type]="'doughnut'" 
+            [labels]="requestStatusLabels" 
+            [datasets]="requestStatusDatasets">
+          </app-chart-wrapper>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- 6. VOLUNTEER DASHBOARD -->
+  <!-- ============================================== -->
+  <div *ngIf="currentUser.role === 'Volunteer'" class="volunteer-dashboard fade-in">
+    <div class="welcome-banner mb-4">
+      <h2>Welcome Volunteer Coordinator, {{ currentUser.fullName }}</h2>
+      <p>Register to support blood camps, help with registrations, and coordinate emergency collections.</p>
+    </div>
+
+    <div class="glass-card-no-hover table-panel">
+      <div class="panel-header">
+        <h3>Upcoming Blood Donation Campaigns & Camps</h3>
+      </div>
+
+      <div class="campaign-grid mt-4">
+        <div *ngFor="let camp of eventsList" class="camp-card glass-card">
+          <div class="camp-header">
+            <span class="material-icons-round camp-icon pulse-drop">campaign</span>
+            <h3>{{ camp.title }}</h3>
+          </div>
+          <div class="divider"></div>
+          <div class="camp-details">
+            <p><span class="material-icons-round">business</span> <strong>Organizer:</strong> {{ camp.organizer }}</p>
+            <p><span class="material-icons-round">place</span> <strong>Location:</strong> {{ camp.location }}</p>
+            <p><span class="material-icons-round">calendar_today</span> <strong>Date:</strong> {{ camp.date | date:'mediumDate' }}</p>
+            <p><span class="material-icons-round">schedule</span> <strong>Time:</strong> {{ camp.time }}</p>
+          </div>
+          <div class="divider"></div>
+          <div class="camp-footer">
+            <span class="volunteers-needed">
+              <span class="material-icons-round">groups</span>
+              {{ camp.volunteersCount }} Volunteers Registered
+            </span>
+            <button 
+              (click)="volunteerForCamp(camp.id)" 
+              [disabled]="isRegisteredForEvent(camp)" 
+              class="btn" 
+              [class.btn-primary]="!isRegisteredForEvent(camp)"
+              [class.btn-secondary]="isRegisteredForEvent(camp)">
+              <span class="material-icons-round">done</span>
+              {{ isRegisteredForEvent(camp) ? 'Registered' : 'Join Camp' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL: MEDICAL APPROVAL (HOSPITAL VIEW) -->
+  <!-- ============================================== -->
+  <div class="modal-overlay fade-in" *ngIf="showApprovalModal">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <h3>Verify Donation and Health Metrics</h3>
+        <button class="close-btn" (click)="showApprovalModal = false">&times;</button>
+      </div>
+      <div class="divider"></div>
+      
+      <div class="modal-body" *ngIf="selectedAppt">
+        <p>Donor Name: <strong>{{ selectedAppt.donorName }}</strong> | Group: <strong>{{ selectedAppt.donorBloodGroup }}</strong></p>
+        
+        <div class="custom-form-group">
+          <label>Hemoglobin Level (g/dL) - Min 12.5</label>
+          <input type="number" [(ngModel)]="healthHemoglobin" step="0.1">
+        </div>
+
+        <div class="custom-form-group">
+          <label>Blood Pressure Reading (e.g. 120/80)</label>
+          <input type="text" [(ngModel)]="healthBP">
+        </div>
+
+        <div class="custom-form-group">
+          <label>Pulse Rate (bpm)</label>
+          <input type="number" [(ngModel)]="healthPulse">
+        </div>
+
+        <div class="custom-form-group">
+          <label>Weight (kg)</label>
+          <input type="number" [(ngModel)]="healthWeight">
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="showApprovalModal = false">Cancel</button>
+        <button class="btn btn-primary" (click)="approveDonation()">Approve & Complete Donation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL: BLOOD INVENTORY TRANSFER (BLOOD BANK VIEW) -->
+  <!-- ============================================== -->
+  <div class="modal-overlay fade-in" *ngIf="showTransferModal">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <h3>Transfer Blood Inventory</h3>
+        <button class="close-btn" (click)="showTransferModal = false">&times;</button>
+      </div>
+      <div class="divider"></div>
+      
+      <div class="modal-body" *ngIf="selectedInv">
+        <p>Blood Group: <strong>{{ selectedInv.bloodGroup }}</strong> | Available: <strong>{{ selectedInv.unitsAvailable }} Units</strong></p>
+        
+        <div class="custom-form-group">
+          <label>Select Recipient Hospital</label>
+          <select [(ngModel)]="transferHospitalId">
+            <option value="hospital-1">City General Hospital</option>
+          </select>
+        </div>
+
+        <div class="custom-form-group">
+          <label>Number of Units to Transfer</label>
+          <input type="number" [(ngModel)]="transferUnits" min="1" [max]="selectedInv.unitsAvailable">
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="showTransferModal = false">Cancel</button>
+        <button class="btn btn-accent" (click)="transferBlood()">Execute Transfer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- MODAL: DIGITAL CERTIFICATE (DONOR VIEW) -->
+  <!-- ============================================== -->
+  <div class="modal-overlay fade-in" *ngIf="showCertificateModal && certificateToView">
+    <div class="modal-card certificate-modal-card">
+      <div class="modal-header">
+        <h3>Digital Blood Donation Certificate</h3>
+        <button class="close-btn" (click)="showCertificateModal = false">&times;</button>
+      </div>
+      
+      <!-- Certificate Print Layout -->
+      <div id="print-certificate" class="certificate-container">
+        <div class="certificate-border">
+          <div class="cert-header">
+            <span class="material-icons-round cert-logo">water_drop</span>
+            <h2>PulseShare Medical Networks</h2>
+            <p>NGO & HOSPITAL COORDINATION BOARD</p>
+          </div>
+          
+          <div class="cert-title">
+            Certificate of Blood Donation
+          </div>
+          
+          <p class="cert-intro">This is proudly awarded to</p>
+          <h1 class="cert-donor-name">{{ certificateToView.donorName }}</h1>
+          <p class="cert-body">
+            for voluntarily donating a unit of <strong class="text-red">Group {{ certificateToView.bloodGroup }}</strong> blood, 
+            contributing to saving up to three human lives. This noble donation was performed and verified at
+          </p>
+          
+          <h3 class="cert-facility">{{ certificateToView.hospitalName }}</h3>
+          
+          <div class="cert-footer">
+            <div class="cert-date">
+              <span class="label">Date of Donation</span>
+              <span class="val">{{ certificateToView.date | date:'longDate' }}</span>
+            </div>
+            <div class="cert-qr">
+              <!-- Simulate QR code image/border -->
+              <div class="qr-box">
+                <span class="material-icons-round">qr_code_2</span>
+              </div>
+              <span class="qr-text">{{ certificateToView.qrCode }}</span>
+            </div>
+            <div class="cert-sign">
+              <span class="signature">Dr. Sarah Connor</span>
+              <span class="label">Medical Coordinator</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer no-print">
+        <button class="btn btn-secondary" (click)="showCertificateModal = false">Close</button>
+        <button class="btn btn-primary" (click)="downloadPDF()">
+          <span class="material-icons-round">print</span> Print / Download PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

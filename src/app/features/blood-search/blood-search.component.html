@@ -1,0 +1,98 @@
+<div class="search-page container">
+  
+  <div class="search-header-section mb-4">
+    <h2>NEXUS <span class="gradient-text">Search Network</span></h2>
+    <p>Locate nearby blood banks, hospitals, and eligible voluntary donors in real-time.</p>
+  </div>
+
+  <!-- Filters Row -->
+  <div class="nexus-card filters-panel mb-4">
+    <div class="filter-group">
+      <label>Blood Group</label>
+      <select [(ngModel)]="selectedBloodGroup" (change)="executeSearch()" [disabled]="isSearching">
+        <option *ngFor="let bg of bloodGroups" [value]="bg">{{ bg }}</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>Location (City/Zip)</label>
+      <input type="text" [(ngModel)]="searchLocation" (keyup.enter)="executeSearch()" placeholder="Enter city..." [disabled]="isSearching">
+    </div>
+
+    <div class="filter-group">
+      <label>Search Radius</label>
+      <select [(ngModel)]="searchRadius" (change)="executeSearch()" [disabled]="isSearching">
+        <option *ngFor="let r of radii" [value]="r">{{ r }} miles</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>Urgency Level</label>
+      <select [(ngModel)]="selectedUrgency" [disabled]="isSearching">
+        <option *ngFor="let u of urgencies" [value]="u">{{ u }}</option>
+      </select>
+    </div>
+
+    <button class="btn-neon search-btn-execute" (click)="executeSearch()" [class.loading]="isSearching">
+      <span class="material-icons-round" *ngIf="!isSearching">search</span>
+      <span class="material-icons-round spinning" *ngIf="isSearching">autorenew</span>
+      {{ isSearching ? 'Scanning...' : 'Search' }}
+    </button>
+  </div>
+
+  <!-- Two Column Layout: List & Map -->
+  <div class="search-layout-grid">
+    <!-- Left Column: Matched Donors List -->
+    <div class="results-list-column">
+      <div class="nexus-card results-card">
+        <h3>Active Donors ({{ matchingDonors.length }})</h3>
+        <p class="results-sub">Donors matching <span class="accent-red">{{ selectedBloodGroup }}</span> in {{ searchLocation }}</p>
+        
+        <div class="divider"></div>
+
+        <div class="donors-list" *ngIf="matchingDonors.length > 0; else noDonors">
+          <div *ngFor="let donor of matchingDonors; let i=index" class="donor-item-card" [style.animation-delay]="(i*0.05)+'s'">
+            <div class="donor-avatar-wrapper">
+              <img [src]="donor.profilePic || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100'" alt="Avatar" class="donor-avatar">
+              <span class="blood-bg">{{ donor.bloodGroup }}</span>
+            </div>
+            
+            <div class="donor-details">
+              <h4>{{ donor.fullName }}</h4>
+              <p class="address"><span class="material-icons-round addr-icon">location_on</span> {{ donor.address.split(',')[0] }}</p>
+              <div class="distance-metric">
+                <span class="material-icons-round">route</span> <span>{{ getDistance(donor) }} miles away</span>
+                <div class="dist-bar"><div class="dist-fill" [style.width.%]="100 - (donor.mockDistance! * 2)"></div></div>
+              </div>
+            </div>
+
+            <button class="btn-ghost btn-sm request-btn" (click)="requestDirectDonation(donor)">
+              <span class="material-icons-round font-icon">campaign</span> Ping
+            </button>
+          </div>
+        </div>
+
+        <ng-template #noDonors>
+          <div class="no-data-msg">
+            <span class="material-icons-round text-red heart-broken">heart_broken</span>
+            <p>No eligible matched donors found in this radius. Try expanding the search radius or checking nearby hospitals.</p>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+
+    <!-- Right Column: Interactive Map -->
+    <div class="map-column">
+      <div class="map-container nexus-card p-0">
+        <!-- Scan line overlay -->
+        <div class="map-scan"></div>
+        <div class="map-header">
+          <span class="material-icons-round">satellite_alt</span>
+          <span>NEXUS GEO-TRACKER ACTIVE</span>
+        </div>
+        <app-map-viewer [markers]="mapMarkers" [centerLat]="centerLat" [centerLng]="centerLng" [zoom]="mapZoom"></app-map-viewer>
+      </div>
+    </div>
+  </div>
+
+</div>

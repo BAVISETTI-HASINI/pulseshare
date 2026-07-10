@@ -1,0 +1,82 @@
+<div class="community-page container">
+
+  <!-- Header -->
+  <div class="community-header mb-4">
+    <h2>PulseShare Community Hub</h2>
+    <p>Read health awareness articles, donor success stories, and register to support blood camps</p>
+  </div>
+
+  <div class="community-grid">
+    <!-- Left Column: Blog Articles -->
+    <div class="blogs-column">
+      <div class="glass-card-no-hover section-card mb-4">
+        <h3>Health Tips & Success Stories</h3>
+        <div class="divider"></div>
+
+        <div class="blogs-list">
+          <article *ngFor="let blog of blogs" class="blog-item glass-card">
+            <img [src]="blog.imageUrl" alt="{{ blog.title }}" class="blog-img">
+            <div class="blog-content-wrapper">
+              <div class="blog-meta">
+                <span class="category">{{ blog.category }}</span>
+                <span class="date">{{ blog.date | date:'mediumDate' }}</span>
+              </div>
+              <h3 class="blog-title">{{ blog.title }}</h3>
+              <p class="blog-summary">{{ blog.summary }}</p>
+              <p class="blog-full-text">{{ blog.content }}</p>
+              
+              <div class="blog-footer">
+                <span class="author">By <strong>{{ blog.author }}</strong></span>
+                <button (click)="likeBlog(blog.id, $event)" class="btn btn-secondary btn-sm like-btn">
+                  <span class="material-icons-round text-red">favorite</span>
+                  <span>{{ blog.likes }} Likes</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Donation Campaigns -->
+    <div class="campaigns-column">
+      <div class="glass-card-no-hover section-card">
+        <h3>Upcoming Donation Camps & Events</h3>
+        <p>Register as a volunteer or coordinator to assist hospital crews during drives</p>
+        <div class="divider"></div>
+
+        <div class="events-vertical-list">
+          <div *ngFor="let ev of events" class="event-item-card glass-card">
+            <div class="event-date-badge">
+              <span class="material-icons-round">calendar_today</span>
+              <span class="date-text">{{ ev.date | date:'MMM d' }}</span>
+            </div>
+            
+            <div class="event-details">
+              <h4>{{ ev.title }}</h4>
+              <p class="organizer">Organized by: {{ ev.organizer }}</p>
+              <p class="loc"><span class="material-icons-round">place</span> {{ ev.location }}</p>
+              <p class="time"><span class="material-icons-round">schedule</span> {{ ev.time }}</p>
+              
+              <div class="vols-count">
+                <span class="material-icons-round">people</span>
+                <span>{{ ev.volunteersCount }} Volunteers joined</span>
+              </div>
+
+              <button 
+                (click)="volunteerForEvent(ev.id)" 
+                [disabled]="isRegistered(ev)"
+                class="btn btn-block mt-3" 
+                [class.btn-primary]="!isRegistered(ev)"
+                [class.btn-secondary]="isRegistered(ev)">
+                <span class="material-icons-round">done</span>
+                {{ isRegistered(ev) ? 'Signed Up' : 'Volunteer Now' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
